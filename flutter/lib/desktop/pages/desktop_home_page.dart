@@ -85,13 +85,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           alignment: Alignment.center,
           child: loadPowered(context),
         ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
+      _buildBrandHeader(context),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (!isOutgoingOnly) _buildApproveModePill(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -173,6 +171,127 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 ),
               )
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBrandHeader(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 4),
+      child: Row(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF38BDF8).withOpacity(0.22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'assets/zldesk_rabbit.png',
+                width: 44,
+                height: 44,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'ZLdesk',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'AI 远程工作台',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildApproveModePill(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mode = bind.mainGetOption(key: kOptionApproveMode);
+    final String label;
+    final IconData icon;
+    final Color tint;
+    if (mode == 'click') {
+      label = '免密 · 点同意即连';
+      icon = Icons.touch_app_rounded;
+      tint = const Color(0xFF22C55E);
+    } else if (mode == 'both') {
+      label = '免密同意 / 密码';
+      icon = Icons.verified_user_outlined;
+      tint = const Color(0xFF38BDF8);
+    } else {
+      label = '仅密码验证';
+      icon = Icons.lock_outline_rounded;
+      tint = isDark ? Colors.white60 : Colors.black54;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 14, 8),
+      child: Material(
+        color: tint.withOpacity(isDark ? 0.12 : 0.08),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: tint.withOpacity(0.35)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () async {
+            final next = mode == 'click'
+                ? 'both'
+                : (mode == 'both' ? 'password' : 'click');
+            await bind.mainSetOption(key: kOptionApproveMode, value: next);
+            if (mounted) setState(() {});
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            child: Row(
+              children: [
+                Icon(icon, size: 15, color: tint),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: tint,
+                    ),
+                  ),
+                ),
+                Icon(Icons.swap_horiz_rounded, size: 14, color: tint),
+              ],
+            ),
+          ),
         ),
       ),
     );

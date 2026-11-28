@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/widgets/ai_cockpit_card.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
@@ -215,22 +216,24 @@ class _ConnectionPageState extends State<ConnectionPage>
   Iterable<Peer> _autocompleteOpts = [];
 
   final _menuOpen = false.obs;
+  String _lastRemoteId = '';
 
   @override
   void initState() {
     super.initState();
     _allPeersLoader.init(setState);
+    _allPeersLoader.getAllPeers();
     _idFocusNode.addListener(onFocusChanged);
-    if (_idController.text.isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final lastRemoteId = await bind.mainGetLastRemoteId();
-        if (lastRemoteId != _idController.id) {
-          setState(() {
-            _idController.id = lastRemoteId;
-          });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final lastRemoteId = await bind.mainGetLastRemoteId();
+      if (!mounted) return;
+      setState(() {
+        _lastRemoteId = lastRemoteId;
+        if (_idController.text.isEmpty && lastRemoteId != _idController.id) {
+          _idController.id = lastRemoteId;
         }
       });
-    }
+    });
     Get.put<TextEditingController>(_idEditingController);
     Get.put<IDTextEditingController>(_idController);
     windowManager.addListener(this);
@@ -313,8 +316,12 @@ class _ConnectionPageState extends State<ConnectionPage>
               children: [
                 Flexible(child: _buildRemoteIDTextField(context)),
               ],
-            ).marginOnly(top: 22),
-            SizedBox(height: 12),
+            ).marginOnly(top: 16),
+            AiCockpitSection(
+              peers: _allPeersLoader.peers,
+              lastRemoteId: _lastRemoteId,
+            ),
+            const SizedBox(height: 4),
             Divider().paddingOnly(right: 12),
             Expanded(child: PeerTabPage()),
           ],
