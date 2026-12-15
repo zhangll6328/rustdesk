@@ -979,8 +979,33 @@ fn record_key_to_key(record_key: u64) -> Option<Key> {
     }
 }
 
+#[inline]
+fn release_modifier_up(en: &mut Enigo, key: Key) {
+    #[cfg(target_os = "macos")]
+    en.release_stuck_modifier(key);
+    #[cfg(not(target_os = "macos"))]
+    en.key_up(key);
+}
+
+#[inline]
+fn is_modifier_key(key: &Key) -> bool {
+    matches!(
+        key,
+        Key::Shift
+            | Key::RightShift
+            | Key::Control
+            | Key::RightControl
+            | Key::Alt
+            | Key::RightAlt
+            | Key::Meta
+            | Key::RWin
+    )
+}
+
 pub fn release_device_modifiers() {
     let mut en = ENIGO.lock().unwrap();
+    #[cfg(target_os = "macos")]
+    en.reset_flag();
     for modifier in [
         Key::Shift,
         Key::Control,
@@ -992,7 +1017,7 @@ pub fn release_device_modifiers() {
         Key::RWin,
     ] {
         if get_modifier_state(modifier, &mut en) {
-            en.key_up(modifier);
+            release_modifier_up(&mut en, modifier);
         }
     }
 }
@@ -1005,7 +1030,12 @@ fn release_record_key(record_key: KeysDown) {
         }
         KeysDown::EnigoKey(key) => {
             if let Some(key) = record_key_to_key(key) {
-                ENIGO.lock().unwrap().key_up(key);
+                let mut en = ENIGO.lock().unwrap();
+                if is_modifier_key(&key) {
+                    release_modifier_up(&mut en, key);
+                } else {
+                    en.key_up(key);
+                }
                 log::debug!("Fixed {:?} timeout", key);
             }
         }
@@ -1047,7 +1077,7 @@ fn fix_modifier(
             // AltGr case
             return;
         }
-        en.key_up(key1);
+        release_modifier_up(en, key1);
         log::debug!("Fixed {:?}", key1);
     }
 }
@@ -1295,20 +1325,28 @@ pub fn handle_mouse_simulation_(evt: &MouseEvent, conn: i32) {
     #[cfg(not(target_os = "macos"))]
     let mut to_release = Vec::new();
     if evt_type == MOUSE_TYPE_DOWN {
-        fix_modifiers(&evt.modifiers[..], &mut en, 0);
         #[cfg(target_os = "macos")]
-        en.reset_flag();
-        for ref ck in evt.modifiers.iter() {
-            if let Some(key) = KEY_MAP.get(&ck.value()) {
-                #[cfg(target_os = "macos")]
-                en.add_flag(key);
-                #[cfg(not(target_os = "macos"))]
-                if key != &Key::CapsLock && key != &Key::NumLock {
-                    if !get_modifier_state(key.clone(), &mut en) {
-                        en.key_down(key.clone()).ok();
-                        #[cfg(windows)]
-                        modifier_sleep();
-                        to_release.push(key);
+        {
+            en.reset_flag();
+            for ref ck in evt.modifiers.iter() {
+                if let Some(key) = KEY_MAP.get(&ck.value()) {
+                    en.add_flag(key);
+                }
+            }
+            fix_modifiers(&evt.modifiers[..], &mut en, 0);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            fix_modifiers(&evt.modifiers[..], &mut en, 0);
+            for ref ck in evt.modifiers.iter() {
+                if let Some(key) = KEY_MAP.get(&ck.value()) {
+                    if key != &Key::CapsLock && key != &Key::NumLock {
+                        if !get_modifier_state(key.clone(), &mut en) {
+                            en.key_down(key.clone()).ok();
+                            #[cfg(windows)]
+                            modifier_sleep();
+                            to_release.push(key);
+                        }
                     }
                 }
             }

@@ -128,18 +128,33 @@ impl Enigo {
         self.flags = CGEventFlags::CGEventFlagNull;
     }
 
-    ///
-    pub fn add_flag(&mut self, key: &Key) {
-        let flag = match key {
+    fn key_to_flag(key: &Key) -> CGEventFlags {
+        match key {
             &Key::CapsLock => CGEventFlags::CGEventFlagAlphaShift,
-            &Key::Shift => CGEventFlags::CGEventFlagShift,
-            &Key::Control => CGEventFlags::CGEventFlagControl,
-            &Key::Alt => CGEventFlags::CGEventFlagAlternate,
-            &Key::Meta => CGEventFlags::CGEventFlagCommand,
+            &Key::Shift | &Key::RightShift => CGEventFlags::CGEventFlagShift,
+            &Key::Control | &Key::RightControl => CGEventFlags::CGEventFlagControl,
+            &Key::Alt | &Key::RightAlt => CGEventFlags::CGEventFlagAlternate,
+            &Key::Meta | &Key::RWin => CGEventFlags::CGEventFlagCommand,
             &Key::NumLock => CGEventFlags::CGEventFlagNumericPad,
             _ => CGEventFlags::CGEventFlagNull,
-        };
-        self.flags |= flag;
+        }
+    }
+
+    ///
+    pub fn add_flag(&mut self, key: &Key) {
+        self.flags |= Self::key_to_flag(key);
+    }
+
+    /// Force-release a stuck modifier key, overriding `ignore_flags` and clearing
+    /// its modifier bit so `CGEventPost` removes any inherited `CombinedSessionState` flag.
+    pub fn release_stuck_modifier(&mut self, key: Key) {
+        let prev_ignore = self.ignore_flags;
+        let prev_flags = self.flags;
+        self.ignore_flags = false;
+        self.flags = self.flags - Self::key_to_flag(&key);
+        self.key_up(key);
+        self.flags = prev_flags;
+        self.ignore_flags = prev_ignore;
     }
 
     // Just check F11 for minimal changes.
@@ -917,3 +932,27 @@ fn get_map(name: &str, layout: *const u8) -> Map<char, CGKeyCode> {
     map
 }
 unsafe impl Send for Enigo {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn modifier_flag_mapping_and_clear() {
+        assert_eq!(Enigo::key_to_flag(&Key::Meta), CGEventFlags::CGEventFlagCommand);
+        assert_eq!(Enigo::key_to_flag(&Key::RWin), CGEventFlags::CGEventFlagCommand);
+        assert_eq!(Enigo::key_to_flag(&Key::RightShift), CGEventFlags::CGEventFlagShift);
+        assert_eq!(Enigo::key_to_flag(&Key::RightControl), CGEventFlags::CGEventFlagControl);
+        assert_eq!(Enigo::key_to_flag(&Key::RightAlt), CGEventFlags::CGEventFlagAlternate);
+
+        let combined = CGEventFlags::CGEventFlagCommand | CGEventFlags::CGEventFlagShift;
+        assert_eq!(
+            combined - Enigo::key_to_flag(&Key::Meta),
+            CGEventFlags::CGEventFlagShift
+        );
+        assert_eq!(
+            CGEventFlags::CGEventFlagCommand - Enigo::key_to_flag(&Key::RWin),
+            CGEventFlags::CGEventFlagNull
+        );
+    }
+}
