@@ -88,6 +88,7 @@ extern "C" {
         ...
     ) -> *mut MyCGEvent;
     fn CGEventSourceKeyState(stateID: i32, key: u16) -> bool;
+    fn CGEventSourceFlagsState(stateID: i32) -> u64;
 }
 
 #[repr(C)]
@@ -136,6 +137,16 @@ impl Enigo {
             &Key::Alt | &Key::RightAlt => CGEventFlags::CGEventFlagAlternate,
             &Key::Meta | &Key::RWin => CGEventFlags::CGEventFlagCommand,
             &Key::NumLock => CGEventFlags::CGEventFlagNumericPad,
+            _ => CGEventFlags::CGEventFlagNull,
+        }
+    }
+
+    fn modifier_flag_for_check(key: &Key) -> CGEventFlags {
+        match key {
+            &Key::Shift | &Key::RightShift => CGEventFlags::CGEventFlagShift,
+            &Key::Control | &Key::RightControl => CGEventFlags::CGEventFlagControl,
+            &Key::Alt | &Key::RightAlt => CGEventFlags::CGEventFlagAlternate,
+            &Key::Meta | &Key::RWin => CGEventFlags::CGEventFlagCommand,
             _ => CGEventFlags::CGEventFlagNull,
         }
     }
@@ -543,8 +554,17 @@ impl KeyboardControllable for Enigo {
     }
 
     fn get_key_state(&mut self, key: Key) -> bool {
-        let keycode = self.key_to_keycode(key);
-        unsafe { CGEventSourceKeyState(1, keycode) }
+        let keycode = self.key_to_keycode(key.clone());
+        if unsafe { CGEventSourceKeyState(1, keycode) } {
+            return true;
+        }
+        let flag = Self::modifier_flag_for_check(&key);
+        if flag != CGEventFlags::CGEventFlagNull {
+            let active_flags =
+                CGEventFlags::from_bits_truncate(unsafe { CGEventSourceFlagsState(1) });
+            return active_flags.contains(flag);
+        }
+        false
     }
 }
 
@@ -952,6 +972,19 @@ mod tests {
         );
         assert_eq!(
             CGEventFlags::CGEventFlagCommand - Enigo::key_to_flag(&Key::RWin),
+            CGEventFlags::CGEventFlagNull
+        );
+
+        assert_eq!(
+            Enigo::modifier_flag_for_check(&Key::Meta),
+            CGEventFlags::CGEventFlagCommand
+        );
+        assert_eq!(
+            Enigo::modifier_flag_for_check(&Key::CapsLock),
+            CGEventFlags::CGEventFlagNull
+        );
+        assert_eq!(
+            Enigo::modifier_flag_for_check(&Key::NumLock),
             CGEventFlags::CGEventFlagNull
         );
     }

@@ -1324,9 +1324,13 @@ pub fn handle_mouse_simulation_(evt: &MouseEvent, conn: i32) {
     en.set_ignore_flags(enigo_ignore_flags());
     #[cfg(not(target_os = "macos"))]
     let mut to_release = Vec::new();
-    if evt_type == MOUSE_TYPE_DOWN {
+    if evt_type == MOUSE_TYPE_DOWN || evt_type == MOUSE_TYPE_UP {
         #[cfg(target_os = "macos")]
         {
+            // Even when keyboard is in Map mode (`ignore_flags == true`), mouse clicks must
+            // apply `evt.modifiers` explicitly so a stale Command/modifier flag in
+            // `CombinedSessionState` cannot turn a plain click into Cmd+Click.
+            en.set_ignore_flags(false);
             en.reset_flag();
             for ref ck in evt.modifiers.iter() {
                 if let Some(key) = KEY_MAP.get(&ck.value()) {
@@ -1336,7 +1340,7 @@ pub fn handle_mouse_simulation_(evt: &MouseEvent, conn: i32) {
             fix_modifiers(&evt.modifiers[..], &mut en, 0);
         }
         #[cfg(not(target_os = "macos"))]
-        {
+        if evt_type == MOUSE_TYPE_DOWN {
             fix_modifiers(&evt.modifiers[..], &mut en, 0);
             for ref ck in evt.modifiers.iter() {
                 if let Some(key) = KEY_MAP.get(&ck.value()) {
