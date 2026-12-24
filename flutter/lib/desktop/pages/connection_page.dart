@@ -525,51 +525,63 @@ class _ConnectionPageState extends State<ConnectionPage>
             Padding(
               padding: const EdgeInsets.only(top: 13.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                SizedBox(
-                  height: 46.0,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: MyTheme.radioAccent,
-                      foregroundColor: MyTheme.radioPaper,
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
-                      shape: const StadiumBorder(
-                        side: BorderSide(color: MyTheme.radioWalnut, width: 2),
+                if (Theme.of(context).brightness == Brightness.light)
+                  SizedBox(
+                    height: 46.0,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: MyTheme.radioAccent,
+                        foregroundColor: MyTheme.radioPaper,
+                        padding: const EdgeInsets.symmetric(horizontal: 30),
+                        shape: const StadiumBorder(
+                          side:
+                              BorderSide(color: MyTheme.radioWalnut, width: 2),
+                        ),
+                        textStyle: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
                       ),
-                      textStyle: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                    onPressed: () {
-                      onConnect();
-                    },
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Tuning knob with a red needle mark.
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: MyTheme.radioPaper,
-                            border: Border.all(
-                                color: MyTheme.radioWalnut, width: 2),
-                          ),
-                          child: Align(
-                            alignment: Alignment.topCenter,
-                            child: Container(
-                              width: 3,
-                              height: 9,
-                              margin: const EdgeInsets.only(top: 2),
-                              color: MyTheme.radioAccent,
+                      onPressed: () {
+                        onConnect();
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Tuning knob with a red needle mark.
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: MyTheme.radioPaper,
+                              border: Border.all(
+                                  color: MyTheme.radioWalnut, width: 2),
+                            ),
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Container(
+                                width: 3,
+                                height: 9,
+                                margin: const EdgeInsets.only(top: 2),
+                                color: MyTheme.radioAccent,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(translate("Connect")),
-                      ],
+                          const SizedBox(width: 10),
+                          Text(translate("Connect")),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 28.0,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        onConnect();
+                      },
+                      child: Text(translate("Connect")),
                     ),
                   ),
-                ),
                 const SizedBox(width: 8),
                 Container(
                   height: 28.0,

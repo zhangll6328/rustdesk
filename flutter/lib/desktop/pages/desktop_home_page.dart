@@ -194,22 +194,25 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return Container(
       margin: const EdgeInsets.only(left: 16, right: 16, top: 8),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFF8C56B), MyTheme.radioAmber],
-        ),
-        border: Border.all(color: MyTheme.radioWalnut, width: 2),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: Theme.of(context).brightness == Brightness.light
+          ? BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFF8C56B), MyTheme.radioAmber],
+              ),
+              border: Border.all(color: MyTheme.radioWalnut, width: 2),
+              borderRadius: BorderRadius.circular(16),
+            )
+          : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Tuning-dial tick marks with a red needle.
-          SizedBox(
-            height: 14,
+          // Tuning-dial tick marks with a red needle (light theme only).
+          if (Theme.of(context).brightness == Brightness.light)
+            SizedBox(
+              height: 14,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -232,7 +235,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [
           Container(
             width: 2,
-            decoration: const BoxDecoration(color: MyTheme.radioAccent),
+            height: 52,
+            decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.light
+                    ? MyTheme.radioAccent
+                    : MyTheme.accent),
           ).marginOnly(top: 5),
           Expanded(
             child: Padding(
@@ -251,7 +258,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           translate("ID"),
                           style: TextStyle(
                               fontSize: 14,
-                              color: MyTheme.radioInk.withOpacity(0.78)),
+                              color: Theme.of(context).brightness ==
+                                      Brightness.light
+                                  ? MyTheme.radioInk.withOpacity(0.78)
+                                  : Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.color
+                                      ?.withOpacity(0.5)),
                         ).marginOnly(top: 5),
                         buildPopupMenu(context)
                       ],
@@ -274,11 +288,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             maxLines: 1,
                             minFontSize: 18,
                             maxFontSize: 30,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 30,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.5,
-                              color: MyTheme.radioInk,
+                              color: Theme.of(context).brightness ==
+                                      Brightness.light
+                                  ? MyTheme.radioInk
+                                  : null,
                             ),
                           ),
                         ),
