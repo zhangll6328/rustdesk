@@ -248,17 +248,23 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFEFEFF2);
-  static const Color accent = Color(0xFF0071FF);
-  static const Color accent50 = Color(0x770071FF);
-  static const Color accent80 = Color(0xAA0071FF);
+  // ZLDesk radio palette: cream bakelite, walnut, amber dial, signal red.
+  static const Color grayBg = Color(0xFFF1E6CF);
+  static const Color radioCream = Color(0xFFF7F0DD);
+  static const Color radioPaper = Color(0xFFFFF8EA);
+  static const Color radioWalnut = Color(0xFF4A2E1B);
+  static const Color radioAmber = Color(0xFFF2A33C);
+  static const Color radioInk = Color(0xFF2B1A10);
+  static const Color accent = Color(0xFFB33A1F);
+  static const Color accent50 = Color(0x77B33A1F);
+  static const Color accent80 = Color(0xAAB33A1F);
   static const Color canvasColor = Color(0xFF212121);
   static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFF00B6F0);
+  static const Color idColor = Color(0xFFB33A1F);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFF2C8CFF);
+  static const Color button = Color(0xFFB33A1F);
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile
@@ -373,9 +379,9 @@ class MyTheme {
     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
     useMaterial3: false,
     brightness: Brightness.light,
-    hoverColor: Color.fromARGB(255, 224, 224, 224),
-    scaffoldBackgroundColor: Colors.white,
-    dialogBackgroundColor: Colors.white,
+    hoverColor: Color(0xFFE8DCC0),
+    scaffoldBackgroundColor: radioCream,
+    dialogBackgroundColor: radioPaper,
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
     ),
@@ -392,7 +398,7 @@ class MyTheme {
     scrollbarTheme: scrollbarTheme,
     inputDecorationTheme: isDesktop
         ? InputDecorationTheme(
-            fillColor: grayBg,
+            fillColor: radioPaper,
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
@@ -452,7 +458,7 @@ class MyTheme {
         style:
             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
     colorScheme: ColorScheme.light(
-        primary: Colors.blue, secondary: accent, background: grayBg),
+        primary: accent, secondary: radioAmber, background: grayBg),
     popupMenuTheme: PopupMenuThemeData(
         color: Colors.white,
         shape: RoundedRectangleBorder(

@@ -347,8 +347,10 @@ class _ConnectionPageState extends State<ConnectionPage>
       width: 320 + 20 * 2,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+          color: MyTheme.radioPaper,
+          borderRadius: const BorderRadius.all(Radius.circular(18)),
+          border: Border.all(
+              color: MyTheme.radioWalnut.withOpacity(0.45), width: 1.5)),
       child: Ink(
         child: Column(
           children: [
@@ -519,8 +521,18 @@ class _ConnectionPageState extends State<ConnectionPage>
               padding: const EdgeInsets.only(top: 13.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 SizedBox(
-                  height: 28.0,
+                  height: 46.0,
                   child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: MyTheme.accent,
+                      foregroundColor: MyTheme.radioPaper,
+                      padding: const EdgeInsets.symmetric(horizontal: 30),
+                      shape: const StadiumBorder(
+                        side: BorderSide(color: MyTheme.radioWalnut, width: 2),
+                      ),
+                      textStyle: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700),
+                    ),
                     onPressed: () {
                       onConnect();
                     },

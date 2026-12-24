@@ -129,7 +129,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
+        width: isIncomingOnly ? 320.0 : 300.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -188,9 +188,40 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   buildIDBoard(BuildContext context) {
     final model = gFFI.serverModel;
     return Container(
-      margin: const EdgeInsets.only(left: 20, right: 11),
-      height: 57,
-      child: Row(
+      margin: const EdgeInsets.only(left: 16, right: 16, top: 8),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF8C56B), MyTheme.radioAmber],
+        ),
+        border: Border.all(color: MyTheme.radioWalnut, width: 2),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Tuning-dial tick marks with a red needle.
+          SizedBox(
+            height: 14,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < 24; i++) ...[
+                  Container(
+                    width: i == 19 ? 2.5 : 1.2,
+                    height: i % 4 == 0 ? 12 : 7,
+                    color: i == 19
+                        ? MyTheme.accent
+                        : MyTheme.radioInk.withOpacity(0.55),
+                  ),
+                  if (i < 23) const Spacer(),
+                ],
+              ],
+            ),
+          ),
+          Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
@@ -238,8 +269,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.only(top: 10, bottom: 10),
                         ),
-                        style: TextStyle(
-                          fontSize: 22,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
+                          color: MyTheme.radioInk,
                         ),
                       ).workaroundFreezeLinuxMint(),
                     ),
@@ -248,6 +282,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               ),
             ),
           ),
+          ],
+        ),
         ],
       ),
     );
@@ -295,7 +331,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final showOneTime = model.approveMode != 'click' &&
         model.verificationMethod != kUsePermanentPassword;
     return Container(
-      margin: EdgeInsets.only(left: 20.0, right: 16, top: 13, bottom: 13),
+      margin: EdgeInsets.only(left: 16.0, right: 16, top: 13, bottom: 13),
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
+      decoration: BoxDecoration(
+        color: MyTheme.radioPaper,
+        border: Border.all(color: MyTheme.radioWalnut.withOpacity(0.35)),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
