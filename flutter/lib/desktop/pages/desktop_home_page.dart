@@ -6,6 +6,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/zl_theme.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -130,9 +131,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       value: gFFI.serverModel,
       child: Container(
         width: isIncomingOnly ? 320.0 : 300.0,
-        color: Theme.of(context).brightness == Brightness.light
-            ? MyTheme.radioCream
-            : Theme.of(context).colorScheme.background,
+        color: context.zl?.bg ?? Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
             Column(
@@ -182,9 +181,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildRightPane(BuildContext context) {
     return Container(
-      color: Theme.of(context).brightness == Brightness.light
-          ? MyTheme.radioCream
-          : Theme.of(context).scaffoldBackgroundColor,
+      color: context.zl?.bg ?? Theme.of(context).scaffoldBackgroundColor,
       child: ConnectionPage(),
     );
   }
@@ -194,23 +191,30 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return Container(
       margin: const EdgeInsets.only(left: 16, right: 16, top: 8),
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-      decoration: Theme.of(context).brightness == Brightness.light
-          ? BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFF8C56B), MyTheme.radioAmber],
-              ),
-              border: Border.all(color: MyTheme.radioWalnut, width: 2),
-              borderRadius: BorderRadius.circular(16),
-            )
-          : null,
+      decoration: context.zl == null
+          ? null
+          : BoxDecoration(
+              gradient: context.zl!.highlightGradient == null
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: context.zl!.highlightGradient!,
+                    ),
+              color: context.zl!.highlightGradient == null
+                  ? context.zl!.highlight
+                  : null,
+              border: Border.all(
+                  color: context.zl!.border, width: context.zl!.borderWidth),
+              borderRadius: BorderRadius.circular(context.zl!.radius),
+              boxShadow: context.zl!.cardShadow,
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Tuning-dial tick marks with a red needle (light theme only).
-          if (Theme.of(context).brightness == Brightness.light)
+          // Tuning-dial tick marks with a red needle (ZL themes only).
+          if (context.zl != null)
             SizedBox(
               height: 14,
             child: Row(
@@ -221,8 +225,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     width: i == 19 ? 2.5 : 1.2,
                     height: i % 4 == 0 ? 12 : 7,
                     color: i == 19
-                        ? MyTheme.radioAccent
-                        : MyTheme.radioInk.withOpacity(0.55),
+                        ? context.zl!.accent
+                        : context.zl!.mutedOnHighlight,
                   ),
                   if (i < 23) const Spacer(),
                 ],
@@ -236,10 +240,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(
-                color: Theme.of(context).brightness == Brightness.light
-                    ? MyTheme.radioAccent
-                    : MyTheme.accent),
+            decoration:
+                BoxDecoration(color: context.zl?.accent ?? MyTheme.accent),
           ).marginOnly(top: 5),
           Expanded(
             child: Padding(
@@ -258,10 +260,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           translate("ID"),
                           style: TextStyle(
                               fontSize: 14,
-                              color: Theme.of(context).brightness ==
-                                      Brightness.light
-                                  ? MyTheme.radioInk.withOpacity(0.78)
-                                  : Theme.of(context)
+                              color: context.zl?.mutedOnHighlight ??
+                                  Theme.of(context)
                                       .textTheme
                                       .titleLarge
                                       ?.color
@@ -292,10 +292,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                               fontSize: 30,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.5,
-                              color: Theme.of(context).brightness ==
-                                      Brightness.light
-                                  ? MyTheme.radioInk
-                                  : null,
+                              color: context.zl?.onHighlight,
                             ),
                           ),
                         ),
@@ -357,14 +354,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return Container(
       margin: EdgeInsets.only(left: 16.0, right: 16, top: 13, bottom: 13),
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
-      decoration: Theme.of(context).brightness == Brightness.light
-          ? BoxDecoration(
-              color: MyTheme.radioPaper,
-              border:
-                  Border.all(color: MyTheme.radioWalnut.withOpacity(0.35)),
-              borderRadius: BorderRadius.circular(16),
-            )
-          : null,
+      decoration: context.zl == null
+          ? null
+          : BoxDecoration(
+              color: context.zl!.surface,
+              border: Border.all(
+                  color: context.zl!.border, width: context.zl!.borderWidth),
+              borderRadius: BorderRadius.circular(context.zl!.radius),
+              boxShadow: context.zl!.cardShadow,
+            ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -372,10 +370,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(
-                color: Theme.of(context).brightness == Brightness.light
-                    ? MyTheme.radioAccent
-                    : MyTheme.accent),
+            decoration:
+                BoxDecoration(color: context.zl?.accent ?? MyTheme.accent),
           ),
           Expanded(
             child: Padding(

@@ -7,6 +7,7 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/widgets/overlay.dart';
+import 'package:flutter_hbb/common/zl_theme.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/desktop/pages/install_page.dart';
 import 'package:flutter_hbb/desktop/pages/server_page.dart';
@@ -126,6 +127,12 @@ Future<void> initEnv(String appType) async {
   await initGlobalFFI();
   // await Firebase.initializeApp();
   _registerEventHandler();
+  if (isDesktop) {
+    ZlThemeState.optionGetter = (key) => bind.mainGetLocalOption(key: key);
+    ZlThemeState.optionSetter =
+        (key, value) => bind.mainSetLocalOption(key: key, value: value);
+    ZlThemeState.load();
+  }
   // Update the system theme.
   updateSystemWindowTheme();
 }
@@ -357,13 +364,15 @@ void _runApp(
 ) {
   final botToastBuilder = BotToastInit();
   runApp(RefreshWrapper(
-    builder: (context) => GetMaterialApp(
-      navigatorKey: globalKey,
-      debugShowCheckedModeBanner: false,
-      title: title,
-      theme: MyTheme.lightTheme,
-      darkTheme: MyTheme.darkTheme,
-      themeMode: themeMode,
+    builder: (context) => ValueListenableBuilder<String>(
+      valueListenable: ZlThemeState.currentId,
+      builder: (context, _, __) => GetMaterialApp(
+        navigatorKey: globalKey,
+        debugShowCheckedModeBanner: false,
+        title: title,
+        theme: MyTheme.lightTheme,
+        darkTheme: MyTheme.darkTheme,
+        themeMode: ZlThemeState.themeModeOverride ?? themeMode,
       home: home,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -375,11 +384,12 @@ void _runApp(
         // FirebaseAnalyticsObserver(analytics: analytics),
         BotToastNavigatorObserver(),
       ],
-      builder: (context, child) {
-        child = _keepScaleBuilder(context, child);
-        child = botToastBuilder(context, child);
-        return child;
-      },
+        builder: (context, child) {
+          child = _keepScaleBuilder(context, child);
+          child = botToastBuilder(context, child);
+          return child;
+        },
+      ),
     ),
   ));
 }
@@ -492,16 +502,19 @@ class _AppState extends State<App> with WidgetsBindingObserver {
           ChangeNotifierProvider.value(value: gFFI.canvasModel),
           ChangeNotifierProvider.value(value: gFFI.peerTabModel),
         ],
-        child: GetMaterialApp(
-          navigatorKey: globalKey,
+        child: ValueListenableBuilder<String>(
+          valueListenable: ZlThemeState.currentId,
+          builder: (context, _, __) => GetMaterialApp(
+            navigatorKey: globalKey,
           debugShowCheckedModeBanner: false,
           title: isWeb
               ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
               : bind.mainGetAppNameSync(),
           theme: MyTheme.lightTheme,
           darkTheme: MyTheme.darkTheme,
-          themeMode: MyTheme.currentThemeMode(),
-          home: isDesktop
+            themeMode:
+                ZlThemeState.themeModeOverride ?? MyTheme.currentThemeMode(),
+            home: isDesktop
               ? const DesktopTabPage()
               : isWeb
                   ? WebHomePage()
@@ -538,6 +551,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
                     return workaroundWindowBorder(context, child);
                   }
                 },
+          ),
         ),
       );
     });

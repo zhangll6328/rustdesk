@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../common.dart';
+import '../zl_theme.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../models/peer_model.dart';
 import '../../models/platform_model.dart';
@@ -142,10 +143,10 @@ class _PeerCardState extends State<_PeerCard>
         fontSize: 11,
         color: Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
     final showNote = _showNote(peer);
-    // Radio preset look only on desktop light theme; dark/mobile keep
-    // the original colored tile with white glyphs.
-    final radio =
-        isDesktop && Theme.of(context).brightness == Brightness.light;
+    // ZL preset look only on desktop with a theme pack selected;
+    // classic/mobile keep the original colored tile with white glyphs.
+    final zl = isDesktop ? context.zl : null;
+    final radio = zl != null;
 
     return Row(
       mainAxisSize: MainAxisSize.max,
@@ -153,7 +154,7 @@ class _PeerCardState extends State<_PeerCard>
         Container(
             decoration: BoxDecoration(
               color: radio
-                  ? (peer.online ? MyTheme.radioAmber : MyTheme.radioOffline)
+                  ? (peer.online ? zl.online : zl.offline)
                   : str2color('${peer.id}${peer.platform}', 0x7f),
               borderRadius: isPortrait
                   ? BorderRadius.circular(_tileRadius)
@@ -169,8 +170,9 @@ class _PeerCardState extends State<_PeerCard>
               children: [
                 (radio
                         ? ColorFiltered(
-                            colorFilter: const ColorFilter.mode(
-                                MyTheme.radioInk, BlendMode.srcIn),
+                            colorFilter: ColorFilter.mode(
+                                peer.online ? zl.onlineInk : zl.offlineInk,
+                                BlendMode.srcIn),
                             child: getPlatformImage(peer.platform,
                                 size: isPortrait ? 38 : 30))
                         : getPlatformImage(peer.platform,
@@ -182,7 +184,9 @@ class _PeerCardState extends State<_PeerCard>
                     left: 1,
                     child: Icon(Icons.key,
                         size: 6,
-                        color: radio ? MyTheme.radioInk : Colors.white),
+                        color: radio
+                            ? (peer.online ? zl.onlineInk : zl.offlineInk)
+                            : Colors.white),
                   ),
               ],
             )),
@@ -303,8 +307,8 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    final radio =
-        isDesktop && Theme.of(context).brightness == Brightness.light;
+    final zl = isDesktop ? context.zl : null;
+    final radio = zl != null;
     final child = Card(
       color: Colors.transparent,
       elevation: 0,
@@ -324,9 +328,7 @@ class _PeerCardState extends State<_PeerCard>
                 Expanded(
                   child: Container(
                     color: radio
-                        ? (peer.online
-                            ? MyTheme.radioAmber
-                            : MyTheme.radioOffline)
+                        ? (peer.online ? zl.online : zl.offline)
                         : str2color('${peer.id}${peer.platform}', 0x7f),
                     child: Row(
                       children: [
@@ -338,8 +340,11 @@ class _PeerCardState extends State<_PeerCard>
                                 padding: const EdgeInsets.all(6),
                                 child: radio
                                     ? ColorFiltered(
-                                        colorFilter: const ColorFilter.mode(
-                                            MyTheme.radioInk, BlendMode.srcIn),
+                                        colorFilter: ColorFilter.mode(
+                                            peer.online
+                                                ? zl.onlineInk
+                                                : zl.offlineInk,
+                                            BlendMode.srcIn),
                                         child: getPlatformImage(peer.platform,
                                             size: 60))
                                     : getPlatformImage(peer.platform,
@@ -355,7 +360,9 @@ class _PeerCardState extends State<_PeerCard>
                                         name,
                                         style: TextStyle(
                                             color: radio
-                                                ? MyTheme.radioInk
+                                                ? (peer.online
+                                                    ? zl.onlineInk
+                                                    : zl.offlineInk)
                                                 : Colors.white70,
                                             fontSize: 12),
                                         textAlign: TextAlign.center,
@@ -376,8 +383,9 @@ class _PeerCardState extends State<_PeerCard>
                                         peer.note,
                                         style: TextStyle(
                                             color: radio
-                                                ? MyTheme.radioInk
-                                                    .withOpacity(0.78)
+                                                ? (peer.online
+                                                    ? zl.mutedOnline
+                                                    : zl.mutedOffline)
                                                 : Colors.white38,
                                             fontSize: 10),
                                         textAlign: TextAlign.center,
@@ -433,7 +441,10 @@ class _PeerCardState extends State<_PeerCard>
             top: 4,
             left: 12,
             child: Icon(Icons.key,
-                size: 12, color: radio ? MyTheme.radioInk : Colors.white),
+                size: 12,
+                color: radio
+                    ? (peer.online ? zl.onlineInk : zl.offlineInk)
+                    : Colors.white),
           ),
         if (colors.isNotEmpty)
           Positioned(
