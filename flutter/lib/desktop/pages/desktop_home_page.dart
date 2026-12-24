@@ -130,7 +130,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       value: gFFI.serverModel,
       child: Container(
         width: isIncomingOnly ? 320.0 : 300.0,
-        color: Theme.of(context).colorScheme.background,
+        color: Theme.of(context).brightness == Brightness.light
+            ? MyTheme.radioCream
+            : Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
             Column(
@@ -180,7 +182,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildRightPane(BuildContext context) {
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: Theme.of(context).brightness == Brightness.light
+          ? MyTheme.radioCream
+          : Theme.of(context).scaffoldBackgroundColor,
       child: ConnectionPage(),
     );
   }
@@ -200,6 +204,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Tuning-dial tick marks with a red needle.
@@ -213,7 +218,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     width: i == 19 ? 2.5 : 1.2,
                     height: i % 4 == 0 ? 12 : 7,
                     color: i == 19
-                        ? MyTheme.accent
+                        ? MyTheme.radioAccent
                         : MyTheme.radioInk.withOpacity(0.55),
                   ),
                   if (i < 23) const Spacer(),
@@ -227,12 +232,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [
           Container(
             width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
+            decoration: const BoxDecoration(color: MyTheme.radioAccent),
           ).marginOnly(top: 5),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(left: 7),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
@@ -245,37 +251,38 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           translate("ID"),
                           style: TextStyle(
                               fontSize: 14,
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.color
-                                  ?.withOpacity(0.5)),
+                              color: MyTheme.radioInk.withOpacity(0.78)),
                         ).marginOnly(top: 5),
                         buildPopupMenu(context)
                       ],
                     ),
                   ),
-                  Flexible(
-                    child: GestureDetector(
-                      onDoubleTap: () {
-                        Clipboard.setData(
-                            ClipboardData(text: model.serverId.text));
-                        showToast(translate("Copied"));
-                      },
-                      child: TextFormField(
-                        controller: model.serverId,
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 10, bottom: 10),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: GestureDetector(
+                        onDoubleTap: () {
+                          Clipboard.setData(
+                              ClipboardData(text: model.serverId.text));
+                          showToast(translate("Copied"));
+                        },
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: model.serverId,
+                          builder: (context, value, child) => AutoSizeText(
+                            value.text,
+                            maxLines: 1,
+                            minFontSize: 18,
+                            maxFontSize: 30,
+                            style: const TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.5,
+                              color: MyTheme.radioInk,
+                            ),
+                          ),
                         ),
-                        style: const TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: MyTheme.radioInk,
-                        ),
-                      ).workaroundFreezeLinuxMint(),
+                      ),
                     ),
                   )
                 ],
@@ -333,11 +340,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return Container(
       margin: EdgeInsets.only(left: 16.0, right: 16, top: 13, bottom: 13),
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 8),
-      decoration: BoxDecoration(
-        color: MyTheme.radioPaper,
-        border: Border.all(color: MyTheme.radioWalnut.withOpacity(0.35)),
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: Theme.of(context).brightness == Brightness.light
+          ? BoxDecoration(
+              color: MyTheme.radioPaper,
+              border:
+                  Border.all(color: MyTheme.radioWalnut.withOpacity(0.35)),
+              borderRadius: BorderRadius.circular(16),
+            )
+          : null,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -345,7 +355,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(color: MyTheme.accent),
+            decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.light
+                    ? MyTheme.radioAccent
+                    : MyTheme.accent),
           ),
           Expanded(
             child: Padding(

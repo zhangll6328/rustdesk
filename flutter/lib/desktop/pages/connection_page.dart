@@ -347,10 +347,15 @@ class _ConnectionPageState extends State<ConnectionPage>
       width: 320 + 20 * 2,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
-          color: MyTheme.radioPaper,
+          color: Theme.of(context).brightness == Brightness.light
+              ? MyTheme.radioPaper
+              : null,
           borderRadius: const BorderRadius.all(Radius.circular(18)),
           border: Border.all(
-              color: MyTheme.radioWalnut.withOpacity(0.45), width: 1.5)),
+              color: Theme.of(context).brightness == Brightness.light
+                  ? MyTheme.radioWalnut.withOpacity(0.45)
+                  : Theme.of(context).colorScheme.background,
+              width: 1.5)),
       child: Ink(
         child: Column(
           children: [
@@ -524,7 +529,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                   height: 46.0,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: MyTheme.accent,
+                      backgroundColor: MyTheme.radioAccent,
                       foregroundColor: MyTheme.radioPaper,
                       padding: const EdgeInsets.symmetric(horizontal: 30),
                       shape: const StadiumBorder(
@@ -536,7 +541,33 @@ class _ConnectionPageState extends State<ConnectionPage>
                     onPressed: () {
                       onConnect();
                     },
-                    child: Text(translate("Connect")),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Tuning knob with a red needle mark.
+                        Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: MyTheme.radioPaper,
+                            border: Border.all(
+                                color: MyTheme.radioWalnut, width: 2),
+                          ),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: Container(
+                              width: 3,
+                              height: 9,
+                              margin: const EdgeInsets.only(top: 2),
+                              color: MyTheme.radioAccent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(translate("Connect")),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
