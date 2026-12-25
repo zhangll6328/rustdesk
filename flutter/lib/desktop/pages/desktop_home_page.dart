@@ -6,6 +6,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/zl_theme.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -124,11 +125,14 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       ]);
     }
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final zl = context.zl;
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
-        color: Theme.of(context).colorScheme.background,
+        width: isIncomingOnly
+            ? (zl != null ? 320.0 : 280.0)
+            : (zl != null ? 300.0 : 200.0),
+        color: zl?.bg ?? Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
             Column(
@@ -178,6 +182,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget _buildBrandHeader(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final zl = context.zl;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 4),
       child: Row(
@@ -187,7 +192,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF38BDF8).withOpacity(0.22),
+                  color: (zl?.accent ?? const Color(0xFF38BDF8))
+                      .withOpacity(0.22),
                   blurRadius: 12,
                   offset: const Offset(0, 2),
                 ),
@@ -208,12 +214,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'ZLdesk',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.3,
+                    color: zl?.ink,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -221,7 +228,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   'AI 远程工作台',
                   style: TextStyle(
                     fontSize: 11,
-                    color: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+                    color: zl?.inkMuted ??
+                        (isDark
+                            ? const Color(0xFF38BDF8)
+                            : const Color(0xFF0284C7)),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -299,73 +309,184 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildRightPane(BuildContext context) {
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      color: context.zl?.bg ?? Theme.of(context).scaffoldBackgroundColor,
       child: ConnectionPage(),
     );
   }
 
   buildIDBoard(BuildContext context) {
     final model = gFFI.serverModel;
-    return Container(
-      margin: const EdgeInsets.only(left: 20, right: 11),
-      height: 57,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Container(
-            width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
-          ).marginOnly(top: 5),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 25,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          translate("ID"),
+    final zl = context.zl;
+    if (zl == null) {
+      return Container(
+        margin: const EdgeInsets.only(left: 20, right: 11),
+        height: 57,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Container(
+              width: 2,
+              decoration: const BoxDecoration(color: MyTheme.accent),
+            ).marginOnly(top: 5),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 7),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: 25,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            translate("ID"),
+                            style: TextStyle(
+                                fontSize: 14,
+                                color: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.color
+                                    ?.withOpacity(0.5)),
+                          ).marginOnly(top: 5),
+                          buildPopupMenu(context)
+                        ],
+                      ),
+                    ),
+                    Flexible(
+                      child: GestureDetector(
+                        onDoubleTap: () {
+                          Clipboard.setData(
+                              ClipboardData(text: model.serverId.text));
+                          showToast(translate("Copied"));
+                        },
+                        child: TextFormField(
+                          controller: model.serverId,
+                          readOnly: true,
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            contentPadding:
+                                EdgeInsets.only(top: 10, bottom: 10),
+                          ),
                           style: TextStyle(
-                              fontSize: 14,
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.color
-                                  ?.withOpacity(0.5)),
-                        ).marginOnly(top: 5),
-                        buildPopupMenu(context)
-                      ],
-                    ),
-                  ),
-                  Flexible(
-                    child: GestureDetector(
-                      onDoubleTap: () {
-                        Clipboard.setData(
-                            ClipboardData(text: model.serverId.text));
-                        showToast(translate("Copied"));
-                      },
-                      child: TextFormField(
-                        controller: model.serverId,
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 10, bottom: 10),
-                        ),
-                        style: TextStyle(
-                          fontSize: 22,
-                        ),
-                      ).workaroundFreezeLinuxMint(),
-                    ),
-                  )
-                ],
+                            fontSize: 22,
+                          ),
+                        ).workaroundFreezeLinuxMint(),
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 6),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: zl.highlightGradient == null ? zl.highlight : null,
+        gradient: zl.highlightGradient == null
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: zl.highlightGradient!,
+              ),
+        border: Border.all(color: zl.border, width: zl.borderWidth),
+        borderRadius: BorderRadius.circular(zl.radius),
+        boxShadow: zl.cardShadow,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(24, (i) {
+                final isNeedle = i == 18;
+                final isMajor = i % 4 == 0;
+                return Container(
+                  width: isNeedle ? 3 : 1.5,
+                  height: isNeedle ? 14 : (isMajor ? 10 : 6),
+                  color: isNeedle
+                      ? zl.onHighlightAccent
+                      : (isMajor ? zl.onHighlight : zl.mutedOnHighlight),
+                );
+              }),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 2,
+                height: 52,
+                decoration: BoxDecoration(color: zl.onHighlightAccent),
+              ).marginOnly(top: 5),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 7),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        height: 25,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              translate("ID"),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: zl.mutedOnHighlight,
+                              ),
+                            ).marginOnly(top: 5),
+                            buildPopupMenu(context)
+                          ],
+                        ),
+                      ),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            onDoubleTap: () {
+                              Clipboard.setData(
+                                  ClipboardData(text: model.serverId.text));
+                              showToast(translate("Copied"));
+                            },
+                            child: ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: model.serverId,
+                              builder: (context, value, child) => AutoSizeText(
+                                value.text,
+                                maxLines: 1,
+                                minFontSize: 18,
+                                maxFontSize: 30,
+                                style: TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.5,
+                                  color: zl.onHighlight,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -374,6 +495,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget buildPopupMenu(BuildContext context) {
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final zl = context.zl;
     RxBool hover = false.obs;
     return InkWell(
       onTap: DesktopTabPage.onAddSetting,
@@ -382,13 +504,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         child: Obx(
           () => CircleAvatar(
             radius: 15,
-            backgroundColor: hover.value
-                ? Theme.of(context).scaffoldBackgroundColor
-                : Theme.of(context).colorScheme.background,
+            backgroundColor: zl != null
+                ? (hover.value
+                    ? zl.onHighlight.withOpacity(0.12)
+                    : Colors.transparent)
+                : (hover.value
+                    ? Theme.of(context).scaffoldBackgroundColor
+                    : Theme.of(context).colorScheme.background),
             child: Icon(
               Icons.more_vert_outlined,
               size: 20,
-              color: hover.value ? textColor : textColor?.withOpacity(0.5),
+              color: zl != null
+                  ? (hover.value ? zl.onHighlight : zl.mutedOnHighlight)
+                  : (hover.value ? textColor : textColor?.withOpacity(0.5)),
             ),
           ),
         ),
@@ -411,10 +539,23 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     RxBool refreshHover = false.obs;
     RxBool editHover = false.obs;
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final zl = context.zl;
     final showOneTime = model.approveMode != 'click' &&
         model.verificationMethod != kUsePermanentPassword;
     return Container(
-      margin: EdgeInsets.only(left: 20.0, right: 16, top: 13, bottom: 13),
+      margin: EdgeInsets.only(
+          left: zl == null ? 20.0 : 16.0, right: 16, top: 13, bottom: 13),
+      padding: zl == null
+          ? null
+          : const EdgeInsets.fromLTRB(14, 10, 10, 8),
+      decoration: zl == null
+          ? null
+          : BoxDecoration(
+              color: zl.surface,
+              border: Border.all(color: zl.border, width: zl.borderWidth),
+              borderRadius: BorderRadius.circular(zl.radius),
+              boxShadow: zl.cardShadow,
+            ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -422,7 +563,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(color: MyTheme.accent),
+            decoration: BoxDecoration(color: zl?.accent ?? MyTheme.accent),
           ),
           Expanded(
             child: Padding(

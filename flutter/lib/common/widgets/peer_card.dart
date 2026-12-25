@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../common.dart';
+import '../../common/zl_theme.dart';
 import '../../common/zldesk_ux.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../models/peer_model.dart';
@@ -152,13 +153,19 @@ class _PeerCardState extends State<_PeerCard>
         fontSize: 11,
         color: Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
     final showNote = _showNote(peer);
+    // ZL preset look only on desktop with a theme pack selected;
+    // classic/mobile keep the original colored tile with white glyphs.
+    final zl = isDesktop ? context.zl : null;
+    final radio = zl != null;
 
     return Row(
       mainAxisSize: MainAxisSize.max,
       children: [
         Container(
             decoration: BoxDecoration(
-              color: str2color('${peer.id}${peer.platform}', 0x7f),
+              color: radio
+                  ? (peer.online ? zl.online : zl.offline)
+                  : str2color('${peer.id}${peer.platform}', 0x7f),
               borderRadius: isPortrait
                   ? BorderRadius.circular(_tileRadius)
                   : BorderRadius.only(
@@ -171,13 +178,25 @@ class _PeerCardState extends State<_PeerCard>
             height: isPortrait ? 50 : null,
             child: Stack(
               children: [
-                getPlatformImage(peer.platform, size: isPortrait ? 38 : 30)
+                (radio
+                        ? ColorFiltered(
+                            colorFilter: ColorFilter.mode(
+                                peer.online ? zl.onlineInk : zl.offlineInk,
+                                BlendMode.srcIn),
+                            child: getPlatformImage(peer.platform,
+                                size: isPortrait ? 38 : 30))
+                        : getPlatformImage(peer.platform,
+                            size: isPortrait ? 38 : 30))
                     .paddingAll(6),
                 if (_shouldBuildPasswordIcon(peer))
                   Positioned(
                     top: 1,
                     left: 1,
-                    child: Icon(Icons.key, size: 6, color: Colors.white),
+                    child: Icon(Icons.key,
+                        size: 6,
+                        color: radio
+                            ? (peer.online ? zl.onlineInk : zl.offlineInk)
+                            : Colors.white),
                   ),
               ],
             )),
@@ -298,6 +317,8 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
+    final zl = isDesktop ? context.zl : null;
+    final radio = zl != null;
     final child = Card(
       color: Colors.transparent,
       elevation: 0,
@@ -316,7 +337,9 @@ class _PeerCardState extends State<_PeerCard>
               children: [
                 Expanded(
                   child: Container(
-                    color: str2color('${peer.id}${peer.platform}', 0x7f),
+                    color: radio
+                        ? (peer.online ? zl.online : zl.offline)
+                        : str2color('${peer.id}${peer.platform}', 0x7f),
                     child: Row(
                       children: [
                         Expanded(
@@ -325,8 +348,16 @@ class _PeerCardState extends State<_PeerCard>
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(6),
-                                child:
-                                    getPlatformImage(peer.platform, size: 60),
+                                child: radio
+                                    ? ColorFiltered(
+                                        colorFilter: ColorFilter.mode(
+                                            peer.online
+                                                ? zl.onlineInk
+                                                : zl.offlineInk,
+                                            BlendMode.srcIn),
+                                        child: getPlatformImage(peer.platform,
+                                            size: 60))
+                                    : getPlatformImage(peer.platform, size: 60),
                               ),
                               Row(
                                 children: [
@@ -336,8 +367,12 @@ class _PeerCardState extends State<_PeerCard>
                                       waitDuration: const Duration(seconds: 1),
                                       child: Text(
                                         name,
-                                        style: const TextStyle(
-                                            color: Colors.white70,
+                                        style: TextStyle(
+                                            color: radio
+                                                ? (peer.online
+                                                    ? zl.onlineInk
+                                                    : zl.offlineInk)
+                                                : Colors.white70,
                                             fontSize: 12),
                                         textAlign: TextAlign.center,
                                         overflow: TextOverflow.ellipsis,
@@ -355,8 +390,12 @@ class _PeerCardState extends State<_PeerCard>
                                       waitDuration: const Duration(seconds: 1),
                                       child: Text(
                                         peer.note,
-                                        style: const TextStyle(
-                                            color: Colors.white38,
+                                        style: TextStyle(
+                                            color: radio
+                                                ? (peer.online
+                                                    ? zl.mutedOnline
+                                                    : zl.mutedOffline)
+                                                : Colors.white38,
                                             fontSize: 10),
                                         textAlign: TextAlign.center,
                                         overflow: TextOverflow.ellipsis,
