@@ -245,7 +245,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   Widget _buildApproveModePill(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final mode = bind.mainGetOption(key: kOptionApproveMode);
+    final mode = bind.mainGetOptionSync(key: kOptionApproveMode);
     final String label;
     final IconData icon;
     final Color tint;
