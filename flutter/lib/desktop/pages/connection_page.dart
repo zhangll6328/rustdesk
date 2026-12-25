@@ -16,6 +16,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:flutter_hbb/models/peer_model.dart';
 
 import '../../common.dart';
+import '../../common/zl_theme.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../common/widgets/peer_tab_page.dart';
 import '../../common/widgets/autocomplete.dart';
@@ -350,12 +351,17 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
+    final zl = context.zl;
     var w = Container(
       width: 320 + 20 * 2,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+          color: zl?.surface,
+          borderRadius: BorderRadius.all(Radius.circular(zl?.radius ?? 13)),
+          border: Border.all(
+              color: zl?.border ?? Theme.of(context).colorScheme.background,
+              width: zl?.borderWidth ?? 1),
+          boxShadow: zl?.cardShadow),
       child: Ink(
         child: Column(
           children: [
@@ -525,15 +531,71 @@ class _ConnectionPageState extends State<ConnectionPage>
             Padding(
               padding: const EdgeInsets.only(top: 13.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                SizedBox(
-                  height: 28.0,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      onConnect();
-                    },
-                    child: Text(translate("Connect")),
+                if (zl != null)
+                  SizedBox(
+                    height: 46.0,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: zl.accent,
+                        foregroundColor: zl.onAccent,
+                        padding: const EdgeInsets.symmetric(horizontal: 30),
+                        shape: (zl.id == 'press' ||
+                                zl.id == 'orbital' ||
+                                zl.id == 'floorplan' ||
+                                zl.id == 'boarding')
+                            ? RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(zl.radius),
+                                side: BorderSide(
+                                    color: zl.border, width: zl.borderWidth),
+                              )
+                            : StadiumBorder(
+                                side: BorderSide(
+                                    color: zl.border, width: zl.borderWidth),
+                              ),
+                        textStyle: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                      onPressed: () {
+                        onConnect();
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Tuning knob with a contrasting needle mark.
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: zl.surface,
+                              border: Border.all(color: zl.border, width: 2),
+                            ),
+                            child: Align(
+                              alignment: Alignment.topCenter,
+                              child: Container(
+                                width: 3,
+                                height: 9,
+                                margin: const EdgeInsets.only(top: 2),
+                                color: zl.accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(translate("Connect")),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    height: 28.0,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        onConnect();
+                      },
+                      child: Text(translate("Connect")),
+                    ),
                   ),
-                ),
                 const SizedBox(width: 8),
                 Container(
                   height: 28.0,

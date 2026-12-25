@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/zl_theme.dart';
 import 'package:flutter_hbb/common/zldesk_ux.dart';
 import 'package:flutter_hbb/common/widgets/audio_input.dart';
 import 'package:flutter_hbb/common/widgets/setting_widgets.dart';
@@ -418,6 +419,7 @@ class _GeneralState extends State<_General> {
       controller: scrollController,
       children: [
         if (!isWeb) service(),
+        zlTheme(),
         theme(),
         _Card(title: 'Language', children: [language()]),
         if (!isWeb) hwcodec(),
@@ -468,6 +470,78 @@ class _GeneralState extends State<_General> {
     });
   }
 
+  Widget zlTheme() {
+    return ValueListenableBuilder<String>(
+      valueListenable: ZlThemeState.currentId,
+      builder: (context, current, _) {
+        Widget row(String id, String label, ZlPalette? palette) {
+          return GestureDetector(
+            onTap: () async {
+              await ZlThemeState.select(id);
+              setState(() {});
+            },
+            child: Row(
+              children: [
+                Radio<String>(
+                  value: id,
+                  groupValue: current,
+                  onChanged: (v) async {
+                    if (v != null) {
+                      await ZlThemeState.select(v);
+                      setState(() {});
+                    }
+                  },
+                ),
+                if (palette != null)
+                  Container(
+                    width: 44,
+                    height: 24,
+                    margin: const EdgeInsets.only(right: 10),
+                    decoration: BoxDecoration(
+                      color: palette.bg,
+                      border: Border.all(
+                          color: palette.border, width: palette.borderWidth),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                                color: palette.highlight,
+                                shape: BoxShape.circle)),
+                        const SizedBox(width: 4),
+                        Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                                color: palette.onHighlightAccent,
+                                shape: BoxShape.circle)),
+                      ],
+                    ),
+                  )
+                else
+                  const SizedBox(width: 54),
+                Expanded(
+                  child: Text(label,
+                      style: const TextStyle(fontSize: _kContentFontSize)),
+                ),
+              ],
+            ).marginOnly(left: _kRadioLeftMargin),
+          );
+        }
+
+        return _Card(title: 'Appearance style', children: [
+          for (final palette in zlPalettes)
+            row(palette.id, palette.name, palette),
+          row(ZlThemeState.kClassicId, '经典 RustDesk', null),
+        ]);
+      },
+    );
+  }
+
   Widget theme() {
     final current = MyTheme.getThemeModePreference().toShortString();
     onChanged(String value) async {
@@ -475,8 +549,15 @@ class _GeneralState extends State<_General> {
       setState(() {});
     }
 
-    final isOptFixed = isOptionFixed(kCommConfKeyTheme);
+    final isOptFixed =
+        isOptionFixed(kCommConfKeyTheme) || ZlThemeState.current != null;
     return _Card(title: 'Theme', children: [
+      if (ZlThemeState.current != null)
+        Text(translate('Brightness is decided by the appearance style'),
+                style: TextStyle(
+                    fontSize: _kContentFontSize,
+                    color: disabledTextColor(context, false)))
+            .marginOnly(left: _kRadioLeftMargin + 5, bottom: 4),
       _Radio<String>(context,
           value: 'light',
           groupValue: current,
