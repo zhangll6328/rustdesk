@@ -156,14 +156,22 @@ impl Enigo {
         self.flags |= Self::key_to_flag(key);
     }
 
-    /// Force-release a stuck modifier key, overriding `ignore_flags` and clearing
-    /// its modifier bit so `CGEventPost` removes any inherited `CombinedSessionState` flag.
+    /// Force-release a stuck modifier key by posting a `FlagsChanged` event with
+    /// its modifier bit cleared (macOS ignores plain `KeyUp` for clearing stuck
+    /// `CombinedSessionState` modifier state).
     pub fn release_stuck_modifier(&mut self, key: Key) {
         let prev_ignore = self.ignore_flags;
         let prev_flags = self.flags;
+        let cleared_flags = self.flags - Self::key_to_flag(&key);
+        let code = self.key_to_keycode(key);
         self.ignore_flags = false;
-        self.flags = self.flags - Self::key_to_flag(&key);
-        self.key_up(key);
+        self.flags = cleared_flags;
+        if let Some(src) = self.event_source.as_ref() {
+            if let Ok(event) = CGEvent::new_keyboard_event(src.clone(), code, false) {
+                event.set_type(CGEventType::FlagsChanged);
+                self.post(event, Some(code));
+            }
+        }
         self.flags = prev_flags;
         self.ignore_flags = prev_ignore;
     }
