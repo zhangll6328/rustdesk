@@ -104,6 +104,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           child: loadPowered(context),
         ),
       _buildBrandHeader(context),
+      if (!isIncomingOnly)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(14, 4, 14, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ZlModeSwitcher(),
+            ),
+          ),
+        ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
