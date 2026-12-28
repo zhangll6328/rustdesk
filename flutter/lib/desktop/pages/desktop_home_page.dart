@@ -14,6 +14,7 @@ import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
+import 'package:flutter_hbb/desktop/widgets/zl_home_modes.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -61,14 +62,30 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
     return _buildBlock(
-        child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        buildLeftPane(context),
-        if (!isIncomingOnly) const VerticalDivider(width: 1),
-        if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
-      ],
-    ));
+      child: ValueListenableBuilder<ZlLayoutMode>(
+        valueListenable: ZlLayoutState.currentMode,
+        builder: (context, mode, _) {
+          if (!isIncomingOnly && mode != ZlLayoutMode.classic) {
+            return Obx(() => ZlCreativeHomeShell(
+                  mode: mode,
+                  svcStopped: svcStopped.value,
+                  canScreenRecording: watchIsCanScreenRecording,
+                  isProcessTrust: watchIsProcessTrust,
+                  onOpenPassword: () => setPasswordDialog(),
+                  onToggleSvc: () => gFFI.serverModel.toggleService(),
+                ));
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildLeftPane(context),
+              if (!isIncomingOnly) const VerticalDivider(width: 1),
+              if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   Widget _buildBlock({required Widget child}) {

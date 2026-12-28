@@ -282,11 +282,47 @@ class ZlThemeState {
     } else {
       currentId.value = kDefaultId;
     }
+    ZlLayoutState.load();
   }
 
   static Future<void> select(String id) async {
     await optionSetter?.call(kOptionKey, id);
     currentId.value = id;
+  }
+}
+
+/// True structural desktop layout modes (distinct UX & widgets, not just colors).
+enum ZlLayoutMode {
+  hardware('hardware', '硬件台'),
+  spatial('spatial', '星图'),
+  neopop('neopop', '波普'),
+  classic('classic', '经典');
+
+  final String id;
+  final String label;
+  const ZlLayoutMode(this.id, this.label);
+
+  static ZlLayoutMode fromId(String? raw) {
+    for (final m in ZlLayoutMode.values) {
+      if (m.id == raw) return m;
+    }
+    return ZlLayoutMode.hardware;
+  }
+}
+
+class ZlLayoutState {
+  static const String kOptionKey = 'zl_layout_mode';
+  static final ValueNotifier<ZlLayoutMode> currentMode =
+      ValueNotifier<ZlLayoutMode>(ZlLayoutMode.hardware);
+
+  static void load() {
+    final v = ZlThemeState.optionGetter?.call(kOptionKey) ?? '';
+    currentMode.value = ZlLayoutMode.fromId(v.isEmpty ? 'hardware' : v);
+  }
+
+  static Future<void> select(ZlLayoutMode mode) async {
+    await ZlThemeState.optionSetter?.call(kOptionKey, mode.id);
+    currentMode.value = mode;
   }
 }
 

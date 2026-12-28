@@ -8,6 +8,7 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse_widgets.dart';
 import 'package:flutter_hbb/mobile/widgets/gesture_help.dart';
+import 'package:flutter_hbb/mobile/widgets/zl_mobile_mouse_bar.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:flutter_svg/svg.dart';
@@ -646,13 +647,25 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                                   color: Colors.white,
                                   icon: Icon(Icons.keyboard),
                                   onPressed: openKeyboard),
-                              IconButton(
-                                color: Colors.white,
-                                icon: Icon(gFFI.ffiModel.touchMode
-                                    ? Icons.touch_app
-                                    : Icons.mouse),
-                                onPressed: () => setState(
+                              GestureDetector(
+                                onLongPress: () => setState(
                                     () => _showGestureHelp = !_showGestureHelp),
+                                child: IconButton(
+                                  color: Colors.white,
+                                  tooltip: gFFI.ffiModel.touchMode
+                                      ? '当前：直接触控（点击切虚拟鼠标）'
+                                      : '当前：虚拟鼠标（点击切直接触控）',
+                                  icon: Icon(gFFI.ffiModel.touchMode
+                                      ? Icons.touch_app
+                                      : Icons.mouse),
+                                  onPressed: () {
+                                    gFFI.ffiModel.toggleTouchMode();
+                                    final isTouch = gFFI.ffiModel.touchMode;
+                                    showToast(isTouch
+                                        ? '已切换：直接触控'
+                                        : '已切换：虚拟鼠标（推荐）');
+                                  },
+                                ),
                               ),
                             ]) +
                   (isWeb
@@ -765,6 +778,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
               ffi: gFFI,
             ));
           }
+          paints.add(ZlMobileMouseBar(ffi: gFFI));
           return paints;
         }()));
   }

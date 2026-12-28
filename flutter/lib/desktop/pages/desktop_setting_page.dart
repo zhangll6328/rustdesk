@@ -471,7 +471,56 @@ class _GeneralState extends State<_General> {
   }
 
   Widget zlTheme() {
-    return ValueListenableBuilder<String>(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ValueListenableBuilder<ZlLayoutMode>(
+          valueListenable: ZlLayoutState.currentMode,
+          builder: (context, currentMode, _) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Theme.of(context).dividerColor.withOpacity(0.4),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '界面布局模式（三套独立结构，实时切换）',
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: ZlLayoutMode.values.map((m) {
+                      final active = m == currentMode;
+                      final desc = switch (m) {
+                        ZlLayoutMode.hardware => '硬件台 · OLED 仪表',
+                        ZlLayoutMode.spatial => '星图 · 空间拓扑',
+                        ZlLayoutMode.neopop => '波普 · 票根贴纸',
+                        ZlLayoutMode.classic => '经典 · 原始双栏',
+                      };
+                      return ChoiceChip(
+                        label: Text(desc),
+                        selected: active,
+                        onSelected: (_) async {
+                          await ZlLayoutState.select(m);
+                          setState(() {});
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        ValueListenableBuilder<String>(
       valueListenable: ZlThemeState.currentId,
       builder: (context, current, _) {
         Widget row(String id, String label, ZlPalette? palette) {
@@ -539,6 +588,8 @@ class _GeneralState extends State<_General> {
           row(ZlThemeState.kClassicId, '经典 RustDesk', null),
         ]);
       },
+    ),
+      ],
     );
   }
 
